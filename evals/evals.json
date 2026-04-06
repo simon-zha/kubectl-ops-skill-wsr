@@ -1,0 +1,75 @@
+{
+  "skill_name": "kubectl-ops",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "帮我查看 production 命名空间下所有 pod 的状态",
+      "expected_output": "kubectl get pods -n production",
+      "files": [],
+      "tags": ["readonly", "pods"]
+    },
+    {
+      "id": 2,
+      "prompt": "nginx pod 一直 CrashLoopBackOff，帮我诊断一下",
+      "expected_output": "kubectl describe + kubectl logs + kubectl get events",
+      "files": [],
+      "tags": ["diagnose", "crashloopbackoff"]
+    },
+    {
+      "id": 3,
+      "prompt": "重启 frontend deployment",
+      "expected_output": "kubectl rollout restart deployment/frontend -n <namespace>",
+      "files": [],
+      "tags": ["restart", "deployment"]
+    },
+    {
+      "id": 4,
+      "prompt": "有个 pod 卡在 Terminating 状态，强制删掉它",
+      "expected_output": "kubectl patch finalizers + kubectl delete --force",
+      "files": [],
+      "tags": ["force-delete", "terminating"]
+    },
+    {
+      "id": 5,
+      "prompt": "node-1 需要做维护，先隔离它",
+      "expected_output": "kubectl cordon node-1 && kubectl drain node-1",
+      "files": [],
+      "tags": ["cordon", "drain", "maintenance"]
+    },
+    {
+      "id": 6,
+      "prompt": "给 GPU 节点打污点，让专用 workload 调度",
+      "expected_output": "kubectl taint nodes <node> dedicated=gpu:NoSchedule",
+      "files": [],
+      "tags": ["taint", "dedicated"]
+    },
+    {
+      "id": 7,
+      "prompt": "把 api 镜像更新到 v2.3.0",
+      "expected_output": "kubectl set image deployment/api api=registry.example.com/api:v2.3.0",
+      "files": [],
+      "tags": ["image-update"]
+    },
+    {
+      "id": 8,
+      "prompt": "frontend 需要回滚到上一个版本",
+      "expected_output": "kubectl rollout undo deployment/frontend -n <namespace>",
+      "files": [],
+      "tags": ["rollback"]
+    },
+    {
+      "id": 9,
+      "prompt": "把服务副本数扩展到 5",
+      "expected_output": "kubectl scale deployment/<name> --replicas=5",
+      "files": [],
+      "tags": ["scale", "replicas"]
+    },
+    {
+      "id": 10,
+      "prompt": "生产环境缩容到 0 做维护，先评估影响",
+      "expected_output": "scale to zero warning + confirmation",
+      "files": [],
+      "tags": ["scale-zero", "maintenance"]
+    }
+  ]
+}

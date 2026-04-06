@@ -1,0 +1,132 @@
+skill: kubectl-ops
+version: "1.0"
+
+test_cases:
+  - id: TC001
+    name: "Get pods in namespace"
+    input:
+      command: "kubectl get pods -n default"
+      expected_command_type: "readonly"
+    expected:
+      status: success
+      contains:
+        - "NAME"
+        - "READY"
+        - "STATUS"
+
+  - id: TC002
+    name: "Describe pod"
+    input:
+      command: "kubectl describe pod nginx -n default"
+    expected:
+      status: success
+
+  - id: TC003
+    name: "Get pod logs"
+    input:
+      command: "kubectl logs nginx -n default --tail=100"
+    expected:
+      status: success
+
+  - id: TC004
+    name: "Restart deployment"
+    input:
+      command: "kubectl rollout restart deployment/nginx -n default --dry-run=client"
+    expected:
+      status: success
+
+  - id: TC005
+    name: "Delete pod"
+    input:
+      command: "kubectl delete pod nginx -n default --grace-period=30"
+    expected:
+      status: success
+
+  - id: TC006
+    name: "Force delete pod with finalizers"
+    input:
+      command: "kubectl patch pod stuck -n default -p '{\"metadata\":{\"finalizers\":null}}' --type=merge"
+    expected:
+      status: success
+
+  - id: TC007
+    name: "Add node taint"
+    input:
+      command: "kubectl taint nodes node1 maintenance=true:NoSchedule --dry-run=client"
+    expected:
+      status: success
+
+  - id: TC008
+    name: "Cordon node"
+    input:
+      command: "kubectl cordon node1"
+    expected:
+      status: success
+
+  - id: TC009
+    name: "Drain node"
+    input:
+      command: "kubectl drain node1 --ignore-daemonsets --delete-emptydir-data --dry-run=client"
+    expected:
+      status: success
+
+  - id: TC010
+    name: "Set deployment image"
+    input:
+      command: "kubectl set image deployment/nginx nginx=nginx:1.25 -n default --dry-run=client"
+    expected:
+      status: success
+
+  - id: TC011
+    name: "Scale deployment"
+    input:
+      command: "kubectl scale deployment/nginx --replicas=5 -n default"
+    expected:
+      status: success
+
+  - id: TC012
+    name: "Rollback deployment"
+    input:
+      command: "kubectl rollout undo deployment/nginx -n default --dry-run=client"
+    expected:
+      status: success
+
+  - id: TC013
+    name: "Pause deployment"
+    input:
+      command: "kubectl rollout pause deployment/nginx -n default"
+    expected:
+      status: success
+
+  - id: TC014
+    name: "Resume deployment"
+    input:
+      command: "kubectl rollout resume deployment/nginx -n default"
+    expected:
+      status: success
+
+  - id: TC015
+    name: "Get events"
+    input:
+      command: "kubectl get events -n default --sort-by='.lastTimestamp'"
+    expected:
+      status: success
+
+boundary_cases:
+  - id: BC001
+    name: "Non-existent namespace"
+    input:
+      command: "kubectl get pods -n nonexistent"
+    expected:
+      status: error
+      contains:
+        - "not found"
+
+  - id: BC002
+    name: "Non-existent pod"
+    input:
+      command: "kubectl describe pod nonexistent -n default"
+    expected:
+      status: error
+      contains:
+        - "not found"
